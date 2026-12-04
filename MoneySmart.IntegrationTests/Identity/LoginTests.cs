@@ -1,9 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Threading.Tasks;
 using AngleSharp.Html.Dom;
+using Microsoft.Net.Http.Headers;
 using MoneySmart.IntegrationTests.Extensions;
 using MoneySmart.IntegrationTests.Helpers;
 using Xunit;
@@ -32,6 +34,20 @@ namespace MoneySmart.IntegrationTests.Identity
             var response = await client.GetAsync("Identity/Account/Login");
 
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        }
+
+        [Fact]
+        public async Task Get_Login_Page_Sets_Secure_Antiforgery_Cookie()
+        {
+            var client = _factory.CreateClient();
+
+            var response = await client.GetAsync("Identity/Account/Login");
+
+            var antiforgeryCookie = SetCookieHeaderValue
+                .ParseList(response.Headers.GetValues(HeaderNames.SetCookie).ToList())
+                .Single(c => c.Name.StartsWith(".AspNetCore.Antiforgery.", StringComparison.Ordinal));
+
+            Assert.True(antiforgeryCookie.Secure);
         }
 
         [Fact]

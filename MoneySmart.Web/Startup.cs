@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -29,6 +30,7 @@ namespace MoneySmart
             services.AddApplicationAuthentication();
             services.AddControllers();
             services.AddRazorPages();
+            services.AddAntiforgery(options => options.Cookie.SecurePolicy = CookieSecurePolicy.Always);
             services.AddHealthChecks().AddDbContextCheck<ApplicationDbContext>();
             services.AddApplicationTelemetry();
             services.AddSingleton<IEmailSender, EmailSender>();
